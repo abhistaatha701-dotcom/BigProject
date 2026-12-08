@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PenyewaanController;
 use App\Models\Kamar;
 
 Route::get('/', function () {
@@ -19,3 +20,4 @@ Route::get('/dashboard', function () {
     ]);
         })->name('dashboard');
 });
+Route::resource('penyewaan', PenyewaanController::class);
