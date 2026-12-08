@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PenyewaanController;
 use App\Models\Kamar;
+use App\Http\Controllers\PenghuniController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -21,3 +22,4 @@ Route::get('/dashboard', function () {
         })->name('dashboard');
 });
 Route::resource('penyewaan', PenyewaanController::class);
+Route::resource('penghuni', PenghuniController::class)->except(['show']);
