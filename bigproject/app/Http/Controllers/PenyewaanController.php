@@ -9,25 +9,30 @@ use Illuminate\Http\Request;
 
 class PenyewaanController extends Controller
 {
-    // READ
+    // READ - Menampilkan data penyewaan
     public function index()
     {
-        $penyewaans = Penyewaan::with(['penghuni', 'kamar'])->get();
+        $penyewaans = Penyewaan::with([
+            'penghuni',
+            'kamar'
+        ])->get();
 
         return view('penyewaans.index', compact('penyewaans'));
     }
 
-    // CREATE
+    // CREATE - Menampilkan form tambah
     public function create()
     {
         $kamars = Kamar::where('status', 'Tersedia')->get();
         $penghunis = Penghuni::all();
 
-        return view('penyewaans.create',
-            compact('kamars', 'penghunis'));
+        return view('penyewaans.create', compact(
+            'kamars',
+            'penghunis'
+        ));
     }
 
-    // CREATE - Menyimpan data
+    // STORE - Menyimpan data penyewaan
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -38,23 +43,34 @@ class PenyewaanController extends Controller
             'status' => 'required',
         ]);
 
+        // Mengambil harga dari data kamar
+        $kamar = Kamar::findOrFail($data['kamar_id']);
+
+        $data['harga_sewa'] = $kamar->harga;
+
+        // Menyimpan penyewaan
         Penyewaan::create($data);
 
-        Kamar::find($data['kamar_id'])
-            ->update(['status' => 'Terisi']);
+        // Mengubah status kamar menjadi terisi
+        $kamar->update([
+            'status' => 'Terisi'
+        ]);
 
         return redirect()->route('penyewaan.index')
             ->with('success', 'Data penyewaan berhasil ditambahkan!');
     }
 
-    // UPDATE - Menampilkan form
+    // EDIT - Menampilkan form ubah
     public function edit(Penyewaan $penyewaan)
     {
         $kamars = Kamar::all();
         $penghunis = Penghuni::all();
 
-        return view('penyewaans.edit',
-            compact('penyewaan', 'kamars', 'penghunis'));
+        return view('penyewaans.edit', compact(
+            'penyewaan',
+            'kamars',
+            'penghunis'
+        ));
     }
 
     // UPDATE - Menyimpan perubahan
@@ -68,15 +84,38 @@ class PenyewaanController extends Controller
             'status' => 'required',
         ]);
 
+        // Mengambil kamar yang dipilih
+        $kamarBaru = Kamar::findOrFail($data['kamar_id']);
+
+        // Mengembalikan status kamar lama jika kamar berubah
+        if ($penyewaan->kamar_id != $data['kamar_id']) {
+            Kamar::findOrFail($penyewaan->kamar_id)
+                ->update(['status' => 'Tersedia']);
+        }
+
+        // Menyesuaikan harga sewa dengan harga kamar
+        $data['harga_sewa'] = $kamarBaru->harga;
+
+        // Memperbarui data penyewaan
         $penyewaan->update($data);
+
+        // Mengubah status kamar baru
+        $kamarBaru->update([
+            'status' => 'Terisi'
+        ]);
 
         return redirect()->route('penyewaan.index')
             ->with('success', 'Data penyewaan berhasil diubah!');
     }
 
-    // DELETE
+    // DELETE - Menghapus data penyewaan
     public function destroy(Penyewaan $penyewaan)
     {
+        // Mengembalikan status kamar menjadi tersedia
+        Kamar::findOrFail($penyewaan->kamar_id)
+            ->update(['status' => 'Tersedia']);
+
+        // Menghapus data penyewaan
         $penyewaan->delete();
 
         return redirect()->route('penyewaan.index')

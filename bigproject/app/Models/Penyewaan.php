@@ -6,13 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Penyewaan extends Model
 {
+    
     protected $fillable = [
         'penghuni_id',
         'kamar_id',
         'tanggal_mulai',
         'tanggal_selesai',
+        'harga_sewa',
         'status',
     ];
+
 
     public function penghuni()
     {
