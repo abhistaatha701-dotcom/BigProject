@@ -23,4 +23,9 @@ class Penyewaan extends Model
     {
         return $this->belongsTo(Kamar::class);
     }
+
+    public function pembayarans()
+    {
+        return $this->hasMany(Pembayaran::class);
+    }
 }
