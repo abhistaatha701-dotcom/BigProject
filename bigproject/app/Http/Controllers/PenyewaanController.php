@@ -10,12 +10,16 @@ use Illuminate\Http\Request;
 class PenyewaanController extends Controller
 {
     // READ - Menampilkan data penyewaan
-    public function index()
+    public function index(Request $request)
     {
-        $penyewaans = Penyewaan::with([
-            'penghuni',
-            'kamar'
-        ])->get();
+        $query = Penyewaan::with(['penghuni', 'kamar']);
+
+        if ($request->filled('cari')) {
+            $cari = $request->cari;
+            $query->whereHas('penghuni', fn ($q) => $q->where('nama', 'like', "%{$cari}%"));
+        }
+
+        $penyewaans = $query->get();
 
         return view('penyewaans.index', compact('penyewaans'));
     }
@@ -45,7 +49,6 @@ class PenyewaanController extends Controller
 
         // Mengambil harga dari data kamar
         $kamar = Kamar::findOrFail($data['kamar_id']);
-
         $data['harga_sewa'] = $kamar->harga;
 
         // Menyimpan penyewaan
@@ -99,10 +102,9 @@ class PenyewaanController extends Controller
         // Memperbarui data penyewaan
         $penyewaan->update($data);
 
-        // Mengubah status kamar baru
-        $kamarBaru->update([
-            'status' => 'Terisi'
-        ]);
+        // Menyesuaikan status kamar dengan status penyewaan
+        $statusKamar = $data['status'] === 'Selesai' ? 'Tersedia' : 'Terisi';
+        $kamarBaru->update(['status' => $statusKamar]);
 
         return redirect()->route('penyewaan.index')
             ->with('success', 'Data penyewaan berhasil diubah!');
