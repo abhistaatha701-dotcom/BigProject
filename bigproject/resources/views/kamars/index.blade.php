@@ -1,94 +1,67 @@
 @extends('layouts.app')
 
-@section('judul', 'Data Kamar')
+@section('judul', 'Data Penyewaan')
 
 @section('content')
 
-<h2>Data Kamar</h2>
+<h2>Data Penyewaan</h2>
+
+@if(session('success'))
+    <div class="alert-sukses">
+        {{ session('success') }}
+    </div>
+@endif
 
 <div class="baris-aksi">
-
-    <a href="{{ route('kamar.create') }}" class="tombol">
-        + Tambah Kamar
+    <a href="{{ route('penyewaan.create') }}" class="tombol hijau">
+        + Tambah Penyewaan
     </a>
 
-    <form method="GET" action="{{ route('kamar.index') }}">
-        <input type="text" name="cari"
-            value="{{ $cari }}"
-            placeholder="Cari data kamar..."
-            style="width:230px">
-
-        <button class="tombol" type="submit">Cari</button>
-
-        <a href="{{ route('kamar.index') }}" class="tombol abu">
-            Reset
-        </a>
+    <form method="GET" action="{{ route('penyewaan.index') }}">
+        <input type="text" name="cari" placeholder="Cari Data..."
+               value="{{ request('cari') }}">
     </form>
-
 </div>
 
 <table class="tabel">
+    <tr>
+        <th>No</th>
+        <th>Penghuni</th>
+        <th>Nomor Kamar</th>
+        <th>Tanggal Mulai</th>
+        <th>Tanggal Selesai</th>
+        <th>Status</th>
+        <th>Aksi</th>
+    </tr>
 
-    <thead>
-        <tr>
-            <th>No.</th>
-            <th>Nomor Kamar</th>
-            <th>Tipe Kamar</th>
-            <th>Harga Sewa</th>
-            <th>Status</th>
-            <th>Aksi</th>
-        </tr>
-    </thead>
+    @forelse($penyewaans as $penyewaan)
+    <tr>
+        <td>{{ $loop->iteration }}</td>
+        <td>{{ $penyewaan->penghuni?->nama ?? '-' }}</td>
+        <td>{{ $penyewaan->kamar?->nomor_kamar ?? '-' }}</td>
+        <td>{{ $penyewaan->tanggal_mulai }}</td>
+        <td>{{ $penyewaan->tanggal_selesai }}</td>
+        <td>{{ $penyewaan->status }}</td>
+        <td>
+            <a href="{{ route('penyewaan.edit', $penyewaan->id) }}"
+               class="tombol biru">Ubah</a>
 
-    <tbody>
-
-    @forelse ($kamars as $kamar)
-
-        <tr>
-            <td>{{ $loop->iteration }}</td>
-            <td>{{ $kamar->nomor_kamar }}</td>
-            <td>{{ $kamar->tipe_kamar }}</td>
-
-            <td>
-                Rp{{ number_format($kamar->harga, 0, ',', '.') }}
-            </td>
-
-            <td>
-                <span class="status {{ $kamar->status == 'Tersedia' ? 'status-tersedia' : 'status-terisi' }}">
-                    {{ $kamar->status }}
-                </span>
-            </td>
-
-            <td>
-                <a href="{{ route('kamar.edit', $kamar->id) }}"
-                   class="tombol biru">Ubah</a>
-
-                <form action="{{ route('kamar.destroy', $kamar->id) }}"
-                      method="POST"
-                      style="display:inline"
-                      onsubmit="return confirm('Yakin ingin menghapus kamar ini?')">
-
-                    @csrf
-                    @method('DELETE')
-
-                    <button class="tombol merah" type="submit">
-                        Hapus
-                    </button>
-
-                </form>
-            </td>
-        </tr>
-
+            <form action="{{ route('penyewaan.destroy', $penyewaan->id) }}"
+                  method="POST" style="display:inline">
+                @csrf
+                @method('DELETE')
+                <button class="tombol merah"
+                    onclick="return confirm('Hapus data penyewaan?')">
+                    Hapus
+                </button>
+            </form>
+        </td>
+    </tr>
     @empty
-
-        <tr>
-            <td colspan="6">Belum ada data kamar.</td>
-        </tr>
-
+    <tr>
+        <td colspan="7">Tidak ada data penyewaan.</td>
+    </tr>
     @endforelse
-
-    </tbody>
-
 </table>
 
 @endsection
