@@ -1,9 +1,11 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Penyewaan;
 use App\Models\Kamar;
 use App\Models\Penghuni;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class PenyewaanController extends Controller
@@ -112,12 +114,21 @@ class PenyewaanController extends Controller
     // DELETE - Menghapus data penyewaan
     public function destroy(Penyewaan $penyewaan)
     {
-        // Mengembalikan status kamar menjadi tersedia
+        if ($penyewaan->pembayarans()->exists()) {
+            return redirect()->route('penyewaan.index')
+                ->with('error', 'Penyewaan tidak bisa dihapus karena masih memiliki data pembayaran. Hapus data pembayarannya terlebih dahulu.');
+        }
+
+        try {
+            $penyewaan->delete();
+        } catch (QueryException) {
+            return redirect()->route('penyewaan.index')
+                ->with('error', 'Penyewaan tidak bisa dihapus karena masih dipakai oleh data lain.');
+        }
+
+        // Mengembalikan status kamar menjadi tersedia setelah penyewaan berhasil dihapus
         Kamar::findOrFail($penyewaan->kamar_id)
             ->update(['status' => 'Tersedia']);
-
-        // Menghapus data penyewaan
-        $penyewaan->delete();
 
         return redirect()->route('penyewaan.index')
             ->with('success', 'Data penyewaan berhasil dihapus!');
